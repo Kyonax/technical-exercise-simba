@@ -57,4 +57,6 @@ Run the =chmod +x= command to each bash script.
 - *Frontend:* =public/rule-worker.js=, =src/hooks/use-rule-engine.ts=, =src/App.tsx=.
 - *Scripts:* =refresh-db.sh=
 
+[[https://youtu.be/Aw5PReX25mM?si=2LffSpaQ61oSKPfd][YOUTUBE VIDEO]]
+
 | NOTE: Contact Author: Cristian D. Moreno — kyonax.corp@gmail.com
