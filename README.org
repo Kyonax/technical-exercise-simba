@@ -1,0 +1,60 @@
+#+TITLE: Prueba Técnica Frontend (React + TypeScript + Tailwind) - Full Solution
+#+AUTHOR: Cristian D. Moreno \\
+#+AUTHOR: Senior Full Stack Web Developer \\
+#+AUTHOR: Villavicencio/Colombia | +573022539479 | [[mailto:kyonax.corp@gmail.com][kyonax.corp@gmail.com]] | [[https://www.linkedin.com/in/kyonax/][Linkedin]] | [[https://github.com/Kyonax][Github]] | [[https://kyonax.github.io][Personal Web]]
+#+OPTIONS: toc:t num:t date:nil H:5
+
+Overview Small repo implementing a dynamic form driven by rules feteched from backend and executed in Web Workers.
+
+-----
+
+* TABLE OF CONTENTs :toc:
+- [[#why-i-chose-workers][WHY I CHOSE WORKERS]]
+- [[#why-not-evaluate-code-in-the-main-thread][WHY NOT EVALUATE CODE IN THE MAIN THREAD]]
+- [[#quick-setup][QUICK SETUP]]
+  - [[#from-the-repo-root][FROM THE REPO ROOT]]
+- [[#files-of-interest-short-map][FILES OF INTEREST (SHORT MAP)]]
+
+* WHY I CHOSE WORKERS
+- *Logic isolation:* each rule runs inside its own worker. Failures or exceptions remain inside the worker and cannot crash the UI or main thread.
+
+- *Asynchronous:* multiple rules can run concurrently without blocking the event loop.
+
+- *Security boundary:* worker runtime enforces a token blacklist and proxies HTTP requests through the main thread. This reduces the attack surface versus running dynamic code on the main thread.
+
+- *Timeouts:* each worker has a configurable run timeout. Slow or stuck rules are bounded and do not degrade the overall experience.
+
+* WHY NOT EVALUATE CODE IN THE MAIN THREAD
+Running arbitrary code in the main thread risks UI freezes, crashes, and leaking globals like window/document. Workers provide a safer perimeter with timing constraints.
+
+* QUICK SETUP
+Install *Docker and docker-compose (v3.8)*.
+
+** FROM THE REPO ROOT
+Build and start all services:
+
+#+begin_src bash
+docker-compose up --build
+#+end_src
+
+*** SERVICES (DEFAULT MAPPINGS):
+
+- *Postgres ->* =localhost:5433=
+- *Backend (Django/Gunicorn) ->* =localhost:8000=
+- *Frontend (Vite) ->* =localhost:5173=
+
+| NOTE: If you need to refresh fixtures or sync rules, run: ./refresh-db.sh
+
+*** BASH SCRIPTs:
+Run the =chmod +x= command to each bash script.
+
+- *entrypoint.sh* -> Run by default setting up all db.
+- *refresh-db.sh* -> Need to be runned each time the file =fixtures/rules.json= is modified.
+
+* FILES OF INTEREST (SHORT MAP)
+
+- *Backend:* =rules/models.py=, =views.py=, =entrypoint.sh=, =fixtures/rules.json=.
+- *Frontend:* =public/rule-worker.js=, =src/hooks/use-rule-engine.ts=, =src/App.tsx=.
+- *Scripts:* =refresh-db.sh=
+
+| NOTE: Contact Author: Cristian D. Moreno — kyonax.corp@gmail.com

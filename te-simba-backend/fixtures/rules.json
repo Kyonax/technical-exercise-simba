@@ -1,0 +1,132 @@
+[
+  {
+    "model": "rules.rule",
+    "pk": 1,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "name",
+      "code": "const name = API.get('name') || ''; const last_name = API.get('last_name') || ''; API.set_value('complete_name', (name + ' ' + last_name).trim());",
+      "enabled": true,
+      "order": 10,
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 2,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "last_name",
+      "code": "const name = API.get('name') || ''; const last_name = API.get('last_name') || ''; API.set_value('complete_name', (name + ' ' + last_name).trim());",
+      "enabled": true,
+      "order": 10,
+      "updated_at": "2025-01-01T00:00:01Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 3,
+    "fields": {
+      "form_id": "person",
+      "event": "onClick",
+      "field": "birth_date",
+      "code": "try { const v = API.get('birth_date'); if (!v) { API.set_value('age', ''); return; } const age = (function(bd){ const d = new Date(bd); if (isNaN(d.getTime())) { API.set_error('birth_date', 'invalid date'); return null;} const now = new Date(); let years = now.getFullYear() - d.getFullYear(); const md = now.getMonth() - d.getMonth(); if (md < 0 || (md === 0 && now.getDate() < d.getDate())) { years--; } return years; })(v); if (age === null) return; if (age < 0) { API.set_error('birth_date', 'birth date cannot be in future'); API.set_value('age', ''); } else { API.set_error('birth_date', null); console.log(`Age: ${age}`) API.set_value('age', String(age)); } } catch(e) { API.set_error('birth_date', 'calc error'); }",
+      "enabled": true,
+      "order": 20,
+      "updated_at": "2025-01-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 4,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "document",
+      "code": "const raw = API.get('document') || ''; const digits = raw.replace(/\\D+/g, ''); API.set_value('document', digits);",
+      "enabled": true,
+      "order": 30,
+      "updated_at": "2025-01-03T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 5,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "email",
+      "code": "const v = API.get('email') || ''; const re = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/; if (v && !re.test(v)) { API.set_error('email', 'looks invalid'); } else { API.set_error('email', null); }",
+      "enabled": true,
+      "order": 40,
+      "updated_at": "2025-01-04T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 6,
+    "fields": {
+      "form_id": "person",
+      "event": "onBlur",
+      "field": "email",
+      "code": "const v = API.get('email') || ''; const re = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/; if (v && !re.test(v)) { API.set_error('email', 'email invalid'); } else { API.set_error('email', null); }",
+      "enabled": true,
+      "order": 41,
+      "updated_at": "2025-01-04T00:00:01Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 7,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "phone",
+      "code": "const raw = API.get('phone') || ''; const digits = raw.replace(/\\D+/g, ''); API.set_value('phone', digits);",
+      "enabled": true,
+      "order": 50,
+      "updated_at": "2025-01-05T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 8,
+    "fields": {
+      "form_id": "person",
+      "event": "onBlur",
+      "field": "phone",
+      "code": "const v = API.get('phone') || ''; if (v && (v.length < 7 || v.length > 15)) { API.set_error('phone', 'invalid phone length'); } else { API.set_error('phone', null); }",
+      "enabled": true,
+      "order": 51,
+      "updated_at": "2025-01-05T00:00:01Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 9,
+    "fields": {
+      "form_id": "person",
+      "event": "onChange",
+      "field": "married",
+      "code": "const m = API.get('married'); if (m) { API.set_enabled('spouse_name', true); } else { API.set_value('spouse_name', ''); API.set_enabled('spouse_name', false); }",
+      "enabled": true,
+      "order": 60,
+      "updated_at": "2025-01-06T00:00:00Z"
+    }
+  },
+  {
+    "model": "rules.rule",
+    "pk": 10,
+    "fields": {
+      "form_id": "person",
+      "event": "onClick",
+      "field": null,
+      "code": "const payload = (ctx && ctx.payload) || {}; /* basic required check */ const missing = []; ['name','last_name','document'].forEach((f)=>{ const v = API.get(f); if (!v) missing.push(f); }); if (missing.length) { missing.forEach((f)=>API.set_error(f, 'required')); return; } /* post to backend */ const resp = await API.request_http('/api/person/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); API.log('submit_response', resp && resp.status);",
+      "enabled": true,
+      "order": 100,
+      "updated_at": "2025-01-07T00:00:00Z"
+    }
+  }
+]
